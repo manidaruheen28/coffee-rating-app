@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Rating App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>☕ Coffee Rating App</h1>
+        <p class="subtitle">Vote for your favourite coffee!</p>
+
+        <div id="coffee-list">
+            Loading coffees...
+        </div>
+
+        <p id="message"></p>
+    </div>
+
+    <script>
+        const coffeeList = document.getElementById("coffee-list");
+        const message = document.getElementById("message");
+
+        async function loadCoffees() {
+            const response = await fetch("/items");
+            const coffees = await response.json();
+
+            coffeeList.innerHTML = "";
+
+            coffees.forEach((coffee, index) => {
+                const card = document.createElement("div");
+                card.className = "coffee-card";
+
+                if (index === 0) {
+                    card.classList.add("leader");
+                }
+
+                const name = document.createElement("h2");
+                name.textContent = coffee.name;
+
+                const votes = document.createElement("p");
+                votes.textContent = "Votes: " + coffee.votes;
+
+                const button = document.createElement("button");
+                button.textContent = "Vote ☕";
+                button.onclick = () => voteCoffee(coffee.id);
+
+                card.append(name, votes, button);
+                coffeeList.appendChild(card);
+            });
+        }
+
+        async function voteCoffee(id) {
+            const response = await fetch(`/items/${id}/vote`, {
+                method: "POST"
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                message.textContent = result.error;
+                return;
+            }
+
+            message.textContent = "Your vote has been counted!";
+            await loadCoffees();
+        }
+
+        loadCoffees();
+    </script>
+
+</body>
+</html>
